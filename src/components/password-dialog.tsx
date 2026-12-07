@@ -24,7 +24,7 @@ export function PasswordDialog({
     isOpen,
     onOpenChange,
     onSave,
-    title = 'Configure Password',
+    title = 'Enter the password',
     description
 }: PasswordDialogProps) {
     const [currentPassword, setCurrentPassword] = React.useState('');
@@ -49,7 +49,9 @@ export function PasswordDialog({
             <DialogContent className='border-border bg-background text-foreground sm:max-w-[425px]'>
                 <DialogHeader>
                     <DialogTitle className='text-foreground'>{title}</DialogTitle>
-                    {description && <DialogDescription className='text-muted-foreground'>{description}</DialogDescription>}
+                    {description && (
+                        <DialogDescription className='text-muted-foreground'>{description}</DialogDescription>
+                    )}
                 </DialogHeader>
                 <div className='grid gap-4 py-4'>
                     <div className='grid grid-cols-1 items-center gap-4'>
@@ -57,10 +59,10 @@ export function PasswordDialog({
                             ref={inputRef}
                             id='password-input'
                             type='password'
-                            placeholder='Enter your password'
+                            placeholder='Password'
                             value={currentPassword}
                             onChange={(e) => setCurrentPassword(e.target.value)}
-                            className='col-span-1 border-border bg-background text-foreground placeholder:text-muted-foreground/70 focus:border-ring focus:ring-ring'
+                            className='border-border bg-background text-foreground placeholder:text-muted-foreground/70 focus:border-ring focus:ring-ring col-span-1'
                             onKeyDown={(e) => {
                                 if (e.key === 'Enter' && currentPassword.trim()) {
                                     e.preventDefault();
@@ -75,7 +77,7 @@ export function PasswordDialog({
                         type='button'
                         onClick={handleSave}
                         disabled={!currentPassword.trim()}
-                        className='bg-primary px-6 text-primary-foreground hover:bg-primary/90 disabled:bg-muted/60 disabled:text-muted-foreground/70'>
+                        className='bg-primary text-primary-foreground hover:bg-primary/90 disabled:bg-muted/60 disabled:text-muted-foreground/70 px-6'>
                         Save
                     </Button>
                 </DialogFooter>

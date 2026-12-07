@@ -102,7 +102,7 @@ function Developing({ pending, completedCount }: { pending: PendingGeneration; c
 
     return (
         <div
-            className='developing border-border relative mx-auto w-full overflow-hidden rounded-3xl border'
+            className='bg-card border-border relative mx-auto w-full overflow-hidden rounded-3xl border'
             style={{
                 aspectRatio: pending.aspect ?? ASPECT[pending.size],
                 maxHeight: 'min(56vh, 640px)',
@@ -117,11 +117,9 @@ function Developing({ pending, completedCount }: { pending: PendingGeneration; c
                     unoptimized
                 />
             )}
-            <div className='developing-sheen absolute inset-0' aria-hidden='true' />
             <div className='absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center'>
                 <p role='status' className='text-foreground text-lg font-semibold tracking-tight'>
                     {status}
-                    <span className='developing-dots' aria-hidden='true' />
                 </p>
                 <p className='text-foreground/75 line-clamp-3 max-w-md text-sm'>{pending.prompt}</p>
                 <div className='w-full max-w-[220px] space-y-2'>
@@ -137,7 +135,7 @@ function Developing({ pending, completedCount }: { pending: PendingGeneration; c
                             style={{ width: `${progress}%` }}
                         />
                     </div>
-                    <p className='text-foreground/60 font-mono text-[11px] tabular-nums'>
+                    <p className='text-foreground/60 text-xs tabular-nums'>
                         {formatElapsed(elapsed)} · {overdue ? 'taking longer than usual' : `usually about ${typical}s`}
                     </p>
                 </div>
@@ -347,9 +345,6 @@ export function Stage({
                         aria-expanded={promptExpanded}
                         title={promptExpanded ? 'Show less' : 'Show the whole prompt'}
                         className='focus-visible:ring-ring min-w-0 rounded-lg px-2 text-center focus-visible:ring-2 focus-visible:outline-none sm:flex-1 sm:px-1 sm:text-left'>
-                        <span className='text-muted-foreground block text-[11px] font-medium tracking-wide uppercase'>
-                            Prompt
-                        </span>
                         <span
                             className={cn(
                                 'text-foreground block text-[15px] leading-snug font-medium',

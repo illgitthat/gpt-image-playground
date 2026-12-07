@@ -497,7 +497,7 @@ export function Composer({
                         type='submit'
                         disabled={!canSend}
                         aria-label={isVideo ? 'Make video' : editTargetUrl ? 'Apply change' : 'Generate'}
-                        className='bg-primary text-primary-foreground focus-visible:ring-ring disabled:bg-muted disabled:text-muted-foreground flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-all focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none enabled:hover:scale-105 enabled:active:scale-95'>
+                        className='bg-primary text-primary-foreground focus-visible:ring-ring disabled:bg-muted disabled:text-muted-foreground enabled:hover:bg-primary/90 flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none'>
                         <ArrowUp className='h-5 w-5' strokeWidth={2.5} />
                     </button>
                 )}

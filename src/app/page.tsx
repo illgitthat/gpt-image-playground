@@ -370,7 +370,7 @@ export default function HomePage() {
             }
         } catch (e) {
             console.error('Error hashing password:', e);
-            setError('Failed to save password due to a hashing error.');
+            setError('That password could not be saved. Try again.');
         }
     };
 
@@ -414,7 +414,6 @@ export default function HomePage() {
         }
 
         if (isPasswordRequiredByBackend && !clientPasswordHash) {
-            setError('Password is required. Please configure the password by clicking the lock icon.');
             setPasswordDialogContext('initial');
             setIsPasswordDialogOpen(true);
             return;
@@ -467,7 +466,7 @@ export default function HomePage() {
                     setPasswordDialogContext('retry');
                     setIsPasswordDialogOpen(true);
                 }
-                throw new Error(result.error || 'Failed to enhance prompt.');
+                throw new Error(result.error || 'Could not improve the prompt. Try again.');
             }
 
             if (typeof result.prompt !== 'string' || !result.prompt.trim()) {
@@ -476,7 +475,7 @@ export default function HomePage() {
 
             dispatchPrompt({ type: 'resolve', id: requestId, text: result.prompt });
         } catch (err: unknown) {
-            const message = err instanceof Error ? err.message : 'Failed to enhance prompt.';
+            const message = err instanceof Error ? err.message : 'Could not improve the prompt. Try again.';
             setEnhanceError(message);
         } finally {
             setLoading(false);
@@ -489,7 +488,6 @@ export default function HomePage() {
         const setSurpriseError = setGenPromptEnhanceError;
 
         if (isPasswordRequiredByBackend && !clientPasswordHash) {
-            setError('Password is required. Please configure the password by clicking the lock icon.');
             setPasswordDialogContext('initial');
             setIsPasswordDialogOpen(true);
             return;
@@ -543,7 +541,7 @@ export default function HomePage() {
                     setPasswordDialogContext('retry');
                     setIsPasswordDialogOpen(true);
                 }
-                throw new Error(result.error || 'Failed to generate a surprise prompt.');
+                throw new Error(result.error || 'Could not come up with an idea. Try again.');
             }
 
             if (typeof result.prompt !== 'string' || !result.prompt.trim()) {
@@ -552,7 +550,7 @@ export default function HomePage() {
 
             dispatchGenPrompt({ type: 'resolve', id: requestId, text: result.prompt });
         } catch (err: unknown) {
-            const message = err instanceof Error ? err.message : 'Failed to generate a surprise prompt.';
+            const message = err instanceof Error ? err.message : 'Could not come up with an idea. Try again.';
             setSurpriseError(message);
         } finally {
             setLoading(false);
@@ -653,7 +651,6 @@ export default function HomePage() {
         if (isPasswordRequiredByBackend && clientPasswordHash) {
             apiFormData.append('passwordHash', clientPasswordHash);
         } else if (isPasswordRequiredByBackend && !clientPasswordHash) {
-            setError('Password is required. Please configure the password by clicking the lock icon.');
             setPasswordDialogContext('initial');
             setIsPasswordDialogOpen(true);
             setIsLoading(false);
@@ -735,8 +732,8 @@ export default function HomePage() {
                 const normalizedText = responseText.replace(/\s+/g, ' ').trim();
                 const fallbackMessage =
                     normalizedText.startsWith('<!DOCTYPE') || normalizedText.startsWith('<html')
-                        ? `API request failed with status ${response.status}`
-                        : normalizedText || `API request failed with status ${response.status}`;
+                        ? `Something went wrong (error ${response.status}). Try again.`
+                        : normalizedText || `Something went wrong (error ${response.status}). Try again.`;
 
                 throw new Error(fallbackMessage);
             }
@@ -745,14 +742,14 @@ export default function HomePage() {
 
             if (!response.ok) {
                 if (response.status === 401 && isPasswordRequiredByBackend) {
-                    setError('Unauthorized: Invalid or missing password. Please try again.');
+                    setError(null);
                     setPasswordDialogContext('retry');
                     setLastApiCallArgs([formData]);
                     setIsPasswordDialogOpen(true);
 
                     return;
                 }
-                throw new Error(result.error || `API request failed with status ${response.status}`);
+                throw new Error(result.error || `Something went wrong (error ${response.status}). Try again.`);
             }
 
             console.log('API Response:', result);
@@ -764,13 +761,13 @@ export default function HomePage() {
                 }
                 await storeImageBatch(formData, result.images, durationMs);
             } else {
-                throw new Error('API response did not contain valid image data or filenames.');
+                throw new Error('No image came back. Try again.');
             }
         } catch (err: unknown) {
             if (controller.signal.aborted && err instanceof Error && err.name === 'AbortError') return;
             durationMs = Date.now() - startTime;
             console.error(`API Call Error after ${durationMs}ms:`, err);
-            const errorMessage = err instanceof Error ? err.message : 'An unexpected error occurred.';
+            const errorMessage = err instanceof Error ? err.message : 'Something went wrong. Try again.';
             setError(errorMessage);
             setStreamingPreviewImages(new Map());
         } finally {
@@ -938,7 +935,7 @@ export default function HomePage() {
             }
         } catch (e: unknown) {
             console.error('Error during item deletion:', e);
-            setError(e instanceof Error ? e.message : 'An unexpected error occurred during deletion.');
+            setError(e instanceof Error ? e.message : 'That could not be deleted. Try again.');
         } finally {
             setItemToDeleteConfirm(null); // Always close dialog
         }
@@ -1089,7 +1086,6 @@ export default function HomePage() {
     const handleVideoCall = async () => {
         if (imageRequestRef.current || !videoInfo) return;
         if (isPasswordRequiredByBackend && !clientPasswordHash) {
-            setError('Password is required. Please configure the password by clicking the lock icon.');
             setPasswordDialogContext('initial');
             setIsPasswordDialogOpen(true);
             return;
@@ -1306,11 +1302,11 @@ export default function HomePage() {
                 isOpen={isPasswordDialogOpen}
                 onOpenChange={setIsPasswordDialogOpen}
                 onSave={handleSavePassword}
-                title={passwordDialogContext === 'retry' ? 'Password Required' : 'Configure Password'}
+                title={passwordDialogContext === 'retry' ? 'Wrong password' : 'Enter the password'}
                 description={
                     passwordDialogContext === 'retry'
-                        ? 'The server requires a password, or the previous one was incorrect. Please enter it to continue.'
-                        : 'Set a password to use for API requests.'
+                        ? 'That password did not work. Enter it again to continue.'
+                        : 'This site needs a password to make images.'
                 }
             />
             <Dialog open={isClearHistoryDialogOpen} onOpenChange={setIsClearHistoryDialogOpen}>
@@ -1372,7 +1368,7 @@ export default function HomePage() {
                 {isLoading
                     ? pending?.kind === 'video'
                         ? 'Making video…'
-                        : 'Generating image…'
+                        : 'Making image…'
                     : isEnhancingGenPrompt
                       ? 'Improving prompt…'
                       : isSurprisingGen
@@ -1411,7 +1407,7 @@ export default function HomePage() {
                             variant='outline'
                             size='icon'
                             onClick={handleOpenPasswordDialog}
-                            aria-label='Configure password'
+                            aria-label='Password'
                             className='border-border text-muted-foreground rounded-full bg-transparent'>
                             {clientPasswordHash ? <Lock className='h-4 w-4' /> : <LockOpen className='h-4 w-4' />}
                         </Button>
@@ -1568,10 +1564,6 @@ export default function HomePage() {
                     onClear={handleClearHistory}
                 />
             </div>
-
-            <footer className='text-muted-foreground/70 mt-10 w-full max-w-6xl text-center text-xs'>
-                Made with MAI Image 2.7{videoInfo ? ' and MiniMax H3 video' : ''}
-            </footer>
         </main>
     );
 }

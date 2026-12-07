@@ -61,7 +61,7 @@ export function Gallery({ history, activeTimestamp, getImageSrc, onOpen, onClear
                                     'group bg-muted focus-visible:ring-ring relative block aspect-square w-full overflow-hidden rounded-2xl transition-all focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
                                     active
                                         ? 'ring-primary ring-offset-background ring-2 ring-offset-2'
-                                        : 'hover:-translate-y-0.5 hover:shadow-lg'
+                                        : 'hover:opacity-90'
                                 )}>
                                 {isVideo ? (
                                     // Plays silently while the pointer is over it; phones just see the still.
