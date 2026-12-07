@@ -206,6 +206,7 @@ for await (const event of response) {
 - `MAI-Image-2.7` is called directly, not through the Responses API: `POST {MAI_IMAGE_ENDPOINT}/images/generations` with JSON `{ model, prompt, width, height }`, or multipart `POST {MAI_IMAGE_ENDPOINT}/images/edits` when reference images are attached (one `image` field per reference). Auth is the same `api-key` header (`MAI_IMAGE_API_KEY` overrides it).
 - `MAI_IMAGE_ENDPOINT` is the gateway path ending in `/mai/v1`, e.g. `https://ab-foundry-aigateway.azure-api.net/abloom-eu-not2-foundry-resource/mai/v1`.
 - One image per call (`n` is ignored upstream), so the app makes `n` parallel calls. Width and height must each be at least 768.
+- `size=auto` with a reference image keeps the first reference's aspect ratio (`src/lib/mai-size.ts`): short side 1024, long side at most 1536, never below 768, multiples of 16, extreme ratios capped at 2048x768. Without a reference, `auto` is 1024x1024. The composer shows this as "Match" and selects it whenever an image is being edited or attached. MAI's maximum size is untested, so outputs stay near the preset pixel counts.
 - It always returns PNG and ignores `output_format`. The app encodes JPEG/WebP locally with Sharp.
 - It has no quality setting, no transparent backgrounds, and no partial-image streaming. With streaming enabled, it uses server-streamed batch mode.
 

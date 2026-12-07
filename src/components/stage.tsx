@@ -7,6 +7,7 @@ import { canShareImages, downloadImage, downloadName, shareImage } from '@/lib/i
 import { cn } from '@/lib/utils';
 import {
     Check,
+    ChevronDown,
     Clapperboard,
     Copy,
     Download,
@@ -100,13 +101,15 @@ function Developing({ pending, completedCount }: { pending: PendingGeneration; c
                 : 'Making your image';
     const status = completedCount > 0 && pending.count > 1 ? `${completedCount} of ${pending.count} done` : verb;
 
+    const aspect = pending.aspect ?? ASPECT[pending.size];
     return (
         <div
             className='bg-card border-border relative mx-auto w-full overflow-hidden rounded-3xl border'
             style={{
-                aspectRatio: pending.aspect ?? ASPECT[pending.size],
+                aspectRatio: aspect,
                 maxHeight: 'min(56vh, 640px)',
-                maxWidth: 'min(100%, 640px)'
+                // Narrow the box when the height cap applies, so tall shapes keep their proportions.
+                maxWidth: `min(100%, 640px, calc(min(56vh, 640px) * ${aspect}))`
             }}>
             {pending.baseUrl && (
                 <Image
@@ -141,6 +144,19 @@ function Developing({ pending, completedCount }: { pending: PendingGeneration; c
                 </div>
             </div>
         </div>
+    );
+}
+
+// Enhanced prompts use **bold** for section labels; show it as bold instead of raw asterisks.
+function PromptText({ text }: { text: string }) {
+    return text.split(/\*\*(.+?)\*\*/g).map((part, index) =>
+        index % 2 ? (
+            <strong key={index} className='text-foreground font-semibold'>
+                {part}
+            </strong>
+        ) : (
+            part
+        )
     );
 }
 
@@ -215,6 +231,18 @@ export function Stage({
         setPlaybackFailed(false);
     }, [current?.filename]);
     React.useEffect(() => setPromptExpanded(false), [prompt]);
+    // The toggle only appears when the collapsed prompt is actually cut off.
+    const promptRef = React.useRef<HTMLParagraphElement>(null);
+    const [promptOverflows, setPromptOverflows] = React.useState(false);
+    React.useEffect(() => {
+        const element = promptRef.current;
+        if (!element || promptExpanded) return;
+        const measure = () => setPromptOverflows(element.scrollHeight > element.clientHeight + 1);
+        measure();
+        const observer = new ResizeObserver(measure);
+        observer.observe(element);
+        return () => observer.disconnect();
+    }, [prompt, promptExpanded]);
 
     const lightboxMedia: LightboxMedia[] = React.useMemo(
         () => (images ?? []).map((image) => ({ url: image.path, filename: image.filename, alt: prompt })),
@@ -337,24 +365,35 @@ export function Stage({
                 )}
             </div>
 
-            <div className='flex w-full max-w-[640px] flex-col items-center gap-2 sm:flex-row sm:gap-3'>
+            <div className='flex w-full max-w-[640px] flex-col gap-2'>
                 {prompt && (
-                    <button
-                        type='button'
-                        onClick={() => setPromptExpanded((expanded) => !expanded)}
-                        aria-expanded={promptExpanded}
-                        title={promptExpanded ? 'Show less' : 'Show the whole prompt'}
-                        className='focus-visible:ring-ring min-w-0 rounded-lg px-2 text-center focus-visible:ring-2 focus-visible:outline-none sm:flex-1 sm:px-1 sm:text-left'>
-                        <span
+                    <div className='px-1'>
+                        <p
+                            ref={promptRef}
                             className={cn(
-                                'text-foreground block text-[15px] leading-snug font-medium',
-                                !promptExpanded && 'line-clamp-3 sm:line-clamp-2'
+                                'text-foreground/85 text-sm leading-relaxed whitespace-pre-line',
+                                promptExpanded
+                                    ? 'bg-muted/50 max-h-[40vh] overflow-y-auto rounded-xl px-3 py-2.5'
+                                    : 'line-clamp-2'
                             )}>
-                            {prompt}
-                        </span>
-                    </button>
+                            <PromptText text={prompt} />
+                        </p>
+                        {(promptOverflows || promptExpanded) && (
+                            <button
+                                type='button'
+                                onClick={() => setPromptExpanded((expanded) => !expanded)}
+                                aria-expanded={promptExpanded}
+                                className='text-muted-foreground hover:text-foreground focus-visible:ring-ring mt-1 flex items-center gap-1 rounded text-xs font-medium focus-visible:ring-2 focus-visible:outline-none'>
+                                {promptExpanded ? 'Show less' : 'Show full prompt'}
+                                <ChevronDown
+                                    className={cn('h-3.5 w-3.5 transition-transform', promptExpanded && 'rotate-180')}
+                                    aria-hidden='true'
+                                />
+                            </button>
+                        )}
+                    </div>
                 )}
-                <div className='flex shrink-0 flex-wrap items-center justify-center gap-0.5'>
+                <div className='flex flex-wrap items-center justify-center gap-0.5 sm:justify-start'>
                     {!video && !isEditing && !isAnimating && (
                         <button
                             type='button'

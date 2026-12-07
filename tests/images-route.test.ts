@@ -334,6 +334,26 @@ describe('image route', () => {
         expect(maiRequests[0].form?.get('model')).toBe('MAI-Image-2.7');
     });
 
+    test("keeps the first reference's shape when MAI size is auto", async () => {
+        const wide = await sharp({ create: { width: 1920, height: 1080, channels: 3, background: '#88aa44' } })
+            .png()
+            .toBuffer();
+        const reference = new File([new Uint8Array(wide)], 'wide.png', { type: 'image/png' });
+        expect((await send({ model: 'MAI-Image-2.7', size: 'auto' }, [reference])).status).toBe(200);
+        expect(maiRequests[0].form?.get('width')).toBe('1536');
+        expect(maiRequests[0].form?.get('height')).toBe('864');
+    });
+
+    test("uses the chosen preset over the reference's shape", async () => {
+        const wide = await sharp({ create: { width: 1920, height: 1080, channels: 3, background: '#88aa44' } })
+            .png()
+            .toBuffer();
+        const reference = new File([new Uint8Array(wide)], 'wide.png', { type: 'image/png' });
+        expect((await send({ model: 'MAI-Image-2.7', size: '1024x1536' }, [reference])).status).toBe(200);
+        expect(maiRequests[0].form?.get('width')).toBe('1024');
+        expect(maiRequests[0].form?.get('height')).toBe('1536');
+    });
+
     test('converts WebP references to PNG, which is all the MAI edits API accepts', async () => {
         const webp = await sharp(Buffer.from(png, 'base64')).webp().toBuffer();
         const reference = new File([new Uint8Array(webp)], 'earlier-result.webp', { type: 'image/webp' });

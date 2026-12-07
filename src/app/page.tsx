@@ -165,7 +165,7 @@ export default function HomePage() {
     }, []);
     const promptRequestId = React.useRef(0);
     const [genN, setGenN] = React.useState([1]);
-    const [genSize, setGenSize] = React.useState<GenerationFormData['size']>('1024x1024');
+    const [genSize, setGenSize] = React.useState<GenerationFormData['size']>('auto');
     const [genReferenceImages, setGenReferenceImages] = React.useState<File[]>([]);
     const [genReferenceImagePreviewUrls, setGenReferenceImagePreviewUrls] = React.useState<string[]>([]);
 
@@ -642,6 +642,19 @@ export default function HomePage() {
         setError(null);
         // The current image stays in state so a failed or cancelled request brings it back.
         setPending({ kind: 'image', prompt: formData.prompt, size: formData.size, count: formData.n, baseUrl });
+        const source = formData.size === 'auto' ? formData.referenceImages[0] : undefined;
+        if (source) {
+            // "auto" keeps the source image's shape, so the placeholder does too.
+            void createImageBitmap(source)
+                .then((bitmap) => {
+                    const aspect = `${bitmap.width} / ${bitmap.height}`;
+                    bitmap.close();
+                    setPending((current) =>
+                        current?.kind === 'image' && current.baseUrl === baseUrl ? { ...current, aspect } : current
+                    );
+                })
+                .catch(() => undefined);
+        }
         window.scrollTo({ top: 0, behavior: 'smooth' });
         setStreamingPreviewImages(new Map());
         setCompletedImageCount(0);
@@ -1011,6 +1024,11 @@ export default function HomePage() {
     const stageImage = latestImageBatch?.[stageIndex] ?? latestImageBatch?.[0] ?? null;
     const stageIsVideo = stageEntry?.mode === 'video';
     const editTarget = editStage && stageImage && !stageIsVideo ? stageImage : null;
+    // Edits keep the source image's shape by default. Switch back to it whenever a source image appears.
+    const hasSourceImage = editTarget !== null || genReferenceImages.length > 0;
+    React.useEffect(() => {
+        if (hasSourceImage) setGenSize('auto');
+    }, [hasSourceImage]);
     const makingVideo = outputMode === 'video' && videoInfo !== null;
     const hasStage = pending !== null || stageImage !== null;
 

@@ -3,6 +3,7 @@ import { clientInfo, limitKeyForIp, logImageGeneration, type ImageGenerationLogE
 import { IMAGE_REQUESTS_PER_MINUTE, ImageInputError, parseImageOptions } from '@/lib/image-options';
 import { createImageQuota } from '@/lib/image-quota';
 import { ipLimiter } from '@/lib/ip-limit';
+import { maiSizeForAspect } from '@/lib/mai-size';
 import crypto from 'crypto';
 import fs from 'fs/promises';
 import { NextRequest, NextResponse } from 'next/server';
@@ -467,6 +468,18 @@ const MAI_SIZES: Record<string, { width: number; height: number }> = {
     '1024x1536': { width: 1024, height: 1536 }
 };
 
+async function maiSize(size: string, references: File[]): Promise<{ width: number; height: number }> {
+    if (size !== 'auto' || references.length === 0) return MAI_SIZES[size] ?? MAI_SIZES.auto;
+    try {
+        const { width, height, orientation } = await sharp(Buffer.from(await references[0].arrayBuffer())).metadata();
+        if (!width || !height) return MAI_SIZES.auto;
+        // EXIF orientations 5-8 rotate the photo by 90 degrees.
+        return orientation && orientation >= 5 ? maiSizeForAspect(height, width) : maiSizeForAspect(width, height);
+    } catch {
+        return MAI_SIZES.auto;
+    }
+}
+
 type MaiImageOptions = Omit<GenerateImageOptions, 'apiClient' | 'inputContent' | 'imageGenTool'> & {
     model: string;
     prompt: string;
@@ -505,7 +518,7 @@ async function generateMaiImage({
     if (!maiImageEndpoint || !maiImageApiKey) {
         throw new Error('Server configuration error: MAI_IMAGE_ENDPOINT is not set.');
     }
-    const { width, height } = MAI_SIZES[size] ?? MAI_SIZES.auto;
+    const { width, height } = await maiSize(size, references);
     const headers: Record<string, string> = { 'api-key': maiImageApiKey };
     let body: BodyInit;
     let url: string;

@@ -60,6 +60,7 @@ export function estimateVideoCost(seconds: number, resolution: VideoResolution):
 
 // Image sizes from the prompt bar, mapped to the video shapes the model accepts.
 const ASPECT_FOR_SIZE: Record<string, string> = {
+    auto: '1:1',
     '1024x1024': '1:1',
     '1536x1024': '16:9',
     '1024x1536': '9:16'

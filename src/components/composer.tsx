@@ -1,5 +1,6 @@
 'use client';
 
+import { ImageLightbox } from '@/components/image-lightbox';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import type { ImageModel } from '@/lib/cost-utils';
 import { compressImagesForUpload } from '@/lib/image-compress';
@@ -12,6 +13,7 @@ import {
     ImageIcon,
     Loader2,
     Plus,
+    Proportions,
     RectangleHorizontal,
     RectangleVertical,
     Sparkles,
@@ -37,6 +39,13 @@ export type GenerationFormData = {
     moderation: 'low';
     model: ImageModel;
     referenceImages: File[];
+};
+
+// "auto" keeps the shape of the image being edited (or the first attached photo).
+const MATCH_SIZE: { value: ImageSize; label: string; Icon: React.ElementType } = {
+    value: 'auto',
+    label: 'Match',
+    Icon: Proportions
 };
 
 const SIZES: { value: ImageSize; label: string; Icon: React.ElementType }[] = [
@@ -165,11 +174,13 @@ export function Composer({
     const dragDepth = React.useRef(0);
     const [isDragging, setIsDragging] = React.useState(false);
     const [attachError, setAttachError] = React.useState<string | null>(null);
+    const [previewIndex, setPreviewIndex] = React.useState<number | null>(null);
 
     const busy = isLoading || isEnhancing || isSurprising;
     const uploadSlots = maxReferenceImages - referenceImages.length - (editTargetUrl ? 1 : 0);
     const isVideo = outputMode === 'video';
     const hasStartImage = Boolean(editTargetUrl) || referenceImages.length > 0;
+    const canMatch = !isVideo && hasStartImage;
     // An image can be animated without a description.
     const canSend = !busy && (prompt.trim().length > 0 || (isVideo && hasStartImage));
 
@@ -316,14 +327,21 @@ export function Composer({
                     )}
                     {referencePreviewUrls.map((url, index) => (
                         <div key={index} className='group relative'>
-                            <Image
-                                src={url}
-                                alt={`Attached image ${index + 1}`}
-                                width={44}
-                                height={44}
-                                className='border-border h-11 w-11 rounded-xl border object-cover'
-                                unoptimized
-                            />
+                            {/* Uncropped, so the shape "Match" will keep is visible. Click for full size. */}
+                            <button
+                                type='button'
+                                onClick={() => setPreviewIndex(index)}
+                                aria-label={`View attached image ${index + 1}`}
+                                className='focus-visible:ring-ring block rounded-xl focus-visible:ring-2 focus-visible:outline-none'>
+                                <Image
+                                    src={url}
+                                    alt={`Attached image ${index + 1}`}
+                                    width={192}
+                                    height={96}
+                                    className='border-border bg-muted h-20 w-auto max-w-40 rounded-xl border object-contain sm:h-24 sm:max-w-48'
+                                    unoptimized
+                                />
+                            </button>
                             <button
                                 type='button'
                                 onClick={() => removeReference(index)}
@@ -336,6 +354,12 @@ export function Composer({
                     ))}
                 </div>
             )}
+            <ImageLightbox
+                media={referencePreviewUrls.map((url, index) => ({ url, alt: `Attached image ${index + 1}` }))}
+                open={previewIndex !== null}
+                onOpenChange={(open) => !open && setPreviewIndex(null)}
+                initialIndex={previewIndex ?? 0}
+            />
 
             <textarea
                 ref={textareaRef}
@@ -398,8 +422,9 @@ export function Composer({
                         role='radiogroup'
                         aria-label={isVideo ? 'Video shape' : 'Image shape'}
                         className='bg-muted/60 flex shrink-0 items-center rounded-full p-0.5'>
-                        {SIZES.map(({ value, label, Icon }) => {
-                            const selected = (size === 'auto' ? '1024x1024' : size) === value;
+                        {(canMatch ? [MATCH_SIZE, ...SIZES] : SIZES).map(({ value, label, Icon }) => {
+                            // Without a source image, "auto" comes out square.
+                            const selected = (size === 'auto' && !canMatch ? '1024x1024' : size) === value;
                             return (
                                 <button
                                     key={value}
