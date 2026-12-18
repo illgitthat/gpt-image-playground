@@ -1,6 +1,6 @@
 # GPT Image Playground
 
-Generate and edit images with MAI Image 2.7 (default) or GPT Image 2.6 Flare and Sunburst, using reference images, prompt enhancement, and local history.
+Generate and edit images with MAI Image 2.7 (default) or GPT Image 2.5 Flare and Sunburst, using reference images, prompt enhancement, and local history.
 
 ![The playground with Flare selected and a generated image](./readme-images/interface.jpg)
 

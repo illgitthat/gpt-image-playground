@@ -109,7 +109,7 @@ const savedEnv = { ...process.env };
 const logDir = fs.mkdtempSync(path.join(os.tmpdir(), 'image-log-'));
 const logFile = path.join(logDir, 'generations.jsonl');
 process.env.IMAGE_LOG_FILE = logFile;
-process.env.ENABLED_IMAGE_MODELS = 'MAI-Image-2.7,gpt-image-2.6-flare,gpt-image-2.6-sunburst';
+process.env.ENABLED_IMAGE_MODELS = 'MAI-Image-2.7,gpt-image-2.5-flare,gpt-image-2.5-sunburst';
 process.env.IMAGE_LIMIT_PER_IP_HOUR = '0';
 process.env.IMAGE_LIMIT_PER_IP_DAY = '0';
 const logEntries = () =>
@@ -151,7 +151,7 @@ afterAll(() => {
 function send(values: Record<string, string> = {}, references: File[] = [], signal?: AbortSignal) {
     const body = new FormData();
     body.set('prompt', 'Change only the leaf color. Keep everything else the same.');
-    body.set('model', 'gpt-image-2.6-flare');
+    body.set('model', 'gpt-image-2.5-flare');
     body.set('output_format', 'png');
     for (const [key, value] of Object.entries(values)) body.set(key, value);
     references.forEach((reference, i) => body.set(`image_${i}`, reference));
@@ -167,7 +167,7 @@ async function events(response: Response) {
 
 describe('image route', () => {
     test('routes both models through their own header, not an old deployment or tool model', async () => {
-        for (const model of ['gpt-image-2.6-flare', 'gpt-image-2.6-sunburst']) {
+        for (const model of ['gpt-image-2.5-flare', 'gpt-image-2.5-sunburst']) {
             const response = await send({ model });
             expect(response.status).toBe(200);
             expect((await response.json()).images).toHaveLength(1);
