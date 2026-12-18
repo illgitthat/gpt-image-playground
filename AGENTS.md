@@ -85,7 +85,7 @@ const apiClient = new OpenAI({
     baseURL: process.env.AZURE_OPENAI_ENDPOINT,
     defaultHeaders: {
         'api-key': process.env.AZURE_OPENAI_API_KEY,
-        'x-ms-oai-image-generation-deployment': 'gpt-image-2.5-flare',
+        'x-ms-oai-image-generation-deployment': 'gpt-image-2.6-flare',
         'api_version': 'preview',
     },
 });
@@ -210,9 +210,9 @@ for await (const event of response) {
 - It always returns PNG and ignores `output_format`. The app encodes JPEG/WebP locally with Sharp.
 - It has no quality setting, no transparent backgrounds, and no partial-image streaming. With streaming enabled, it uses server-streamed batch mode.
 
-### GPT Image 2.5 gateway constraints
+### GPT Image 2.6 gateway constraints
 
-- Supported deployments: `gpt-image-2.5-flare` (default) and `gpt-image-2.5-sunburst`.
+- Supported deployments: `gpt-image-2.6-flare` (default) and `gpt-image-2.6-sunburst` (version 2026-11-04; they replaced the 2.5 deployments in December 2026). The limits below were observed on 2.5 and have not been retested on 2.6.
 - Select the gateway deployment through `x-ms-oai-image-generation-deployment` only. Do not set the image tool's `model` field for gateway requests; its validator rejects the new model IDs.
 - `AZURE_OPENAI_DEPLOYMENT_NAME` is no longer used. Older models are not supported.
 - The app currently caps batches at 2 images and requests at 2/minute/model to match the maintainer's personal deployment. This is not a universal model quota. Do not add automatic retries that spend extra quota.

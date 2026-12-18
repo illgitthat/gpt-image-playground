@@ -7,7 +7,7 @@ export type CostDetails = {
     image_output_tokens: number;
 };
 
-export const GPT_IMAGE_MODELS = ['gpt-image-2.5-flare', 'gpt-image-2.5-sunburst'] as const;
+export const GPT_IMAGE_MODELS = ['gpt-image-2.6-flare', 'gpt-image-2.6-sunburst'] as const;
 
 export type GptImageModel = (typeof GPT_IMAGE_MODELS)[number];
 
