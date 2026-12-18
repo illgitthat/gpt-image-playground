@@ -3,7 +3,7 @@ import { createImageQuota } from '../src/lib/image-quota';
 import { afterAll, describe, expect, test } from 'vitest';
 
 const savedEnabled = process.env.ENABLED_IMAGE_MODELS;
-process.env.ENABLED_IMAGE_MODELS = 'MAI-Image-2.7,gpt-image-2.6-flare,gpt-image-2.6-sunburst';
+process.env.ENABLED_IMAGE_MODELS = 'MAI-Image-2.7,gpt-image-2.5-flare,gpt-image-2.5-sunburst';
 afterAll(() => {
     if (savedEnabled === undefined) delete process.env.ENABLED_IMAGE_MODELS;
     else process.env.ENABLED_IMAGE_MODELS = savedEnabled;
@@ -19,8 +19,8 @@ function form(values: Record<string, string> = {}) {
 describe('image request options', () => {
     test('defaults to MAI and accepts Flare and Sunburst', () => {
         expect(parseImageOptions(form()).model).toBe('MAI-Image-2.7');
-        expect(parseImageOptions(form({ model: 'gpt-image-2.6-flare' })).model).toBe('gpt-image-2.6-flare');
-        expect(parseImageOptions(form({ model: 'gpt-image-2.6-sunburst' })).model).toBe('gpt-image-2.6-sunburst');
+        expect(parseImageOptions(form({ model: 'gpt-image-2.5-flare' })).model).toBe('gpt-image-2.5-flare');
+        expect(parseImageOptions(form({ model: 'gpt-image-2.5-sunburst' })).model).toBe('gpt-image-2.5-sunburst');
     });
 
     test.each(['0', '-1', '3', '5', '1.5', '2abc', 'NaN', ''])('rejects invalid or oversized count %s', (n) => {
@@ -39,20 +39,20 @@ describe('image request options', () => {
         { output_format: 'webp', output_compression: '0' },
         { partial_images: '4' }
     ])('rejects unsupported settings %j', (values) => {
-        expect(() => parseImageOptions(form({ model: 'gpt-image-2.6-flare', ...values }))).toThrow();
+        expect(() => parseImageOptions(form({ model: 'gpt-image-2.5-flare', ...values }))).toThrow();
     });
 
     test('serves disabled models with the default and drops transparency for MAI', () => {
         const enabled = process.env.ENABLED_IMAGE_MODELS;
         try {
             delete process.env.ENABLED_IMAGE_MODELS;
-            const options = parseImageOptions(form({ model: 'gpt-image-2.6-sunburst', background: 'transparent' }));
+            const options = parseImageOptions(form({ model: 'gpt-image-2.5-sunburst', background: 'transparent' }));
             expect(options.model).toBe('MAI-Image-2.7');
             expect(options.background).toBe('auto');
             expect(options.output_format).toBe('webp');
             expect(options.output_compression).toBe(85);
-            process.env.ENABLED_IMAGE_MODELS = 'gpt-image-2.6-flare';
-            expect(parseImageOptions(form({ model: 'MAI-Image-2.7' })).model).toBe('gpt-image-2.6-flare');
+            process.env.ENABLED_IMAGE_MODELS = 'gpt-image-2.5-flare';
+            expect(parseImageOptions(form({ model: 'MAI-Image-2.7' })).model).toBe('gpt-image-2.5-flare');
         } finally {
             process.env.ENABLED_IMAGE_MODELS = enabled;
         }
@@ -60,7 +60,7 @@ describe('image request options', () => {
 
     test('allows transparent WebP and preserves reference order', () => {
         const data = form({
-            model: 'gpt-image-2.6-flare',
+            model: 'gpt-image-2.5-flare',
             n: '2',
             output_format: 'webp',
             background: 'transparent',
@@ -85,39 +85,39 @@ describe('image request options', () => {
 
 describe('per-model quota', () => {
     test.each([0, -1, 3, 1.5, NaN])('rejects invalid reservation count %s', (count) => {
-        expect(() => createImageQuota().reserve('gpt-image-2.6-flare', count, 0)).toThrow(RangeError);
+        expect(() => createImageQuota().reserve('gpt-image-2.5-flare', count, 0)).toThrow(RangeError);
     });
 
     test('a short upstream cooldown never discards recent successful request slots', () => {
         const quota = createImageQuota();
-        quota.reserve('gpt-image-2.6-flare', 2, 0);
-        quota.defer('gpt-image-2.6-flare', 5, 1000);
-        expect(quota.reserve('gpt-image-2.6-flare', 2, 6000)).toBe(54);
-        expect(quota.reserve('gpt-image-2.6-flare', 2, 60_000)).toBe(0);
+        quota.reserve('gpt-image-2.5-flare', 2, 0);
+        quota.defer('gpt-image-2.5-flare', 5, 1000);
+        expect(quota.reserve('gpt-image-2.5-flare', 2, 6000)).toBe(54);
+        expect(quota.reserve('gpt-image-2.5-flare', 2, 60_000)).toBe(0);
     });
 
     test('later short cooldowns cannot shorten an existing longer cooldown', () => {
         const quota = createImageQuota();
-        quota.reserve('gpt-image-2.6-flare', 2, 0);
-        quota.defer('gpt-image-2.6-flare', 75, 0);
-        quota.defer('gpt-image-2.6-flare', 5, 1000);
-        expect(quota.reserve('gpt-image-2.6-flare', 2, 60_000)).toBe(15);
-        expect(quota.reserve('gpt-image-2.6-flare', 2, 75_000)).toBe(0);
+        quota.reserve('gpt-image-2.5-flare', 2, 0);
+        quota.defer('gpt-image-2.5-flare', 75, 0);
+        quota.defer('gpt-image-2.5-flare', 5, 1000);
+        expect(quota.reserve('gpt-image-2.5-flare', 2, 60_000)).toBe(15);
+        expect(quota.reserve('gpt-image-2.5-flare', 2, 75_000)).toBe(0);
     });
 
     test('reserves whole batches, separates models, and opens at 60 seconds', () => {
         const quota = createImageQuota();
-        expect(quota.reserve('gpt-image-2.6-flare', 2, 0)).toBe(0);
-        expect(quota.reserve('gpt-image-2.6-flare', 1, 15_000)).toBe(45);
-        expect(quota.reserve('gpt-image-2.6-sunburst', 2, 15_000)).toBe(0);
-        expect(quota.reserve('gpt-image-2.6-flare', 2, 60_000)).toBe(0);
+        expect(quota.reserve('gpt-image-2.5-flare', 2, 0)).toBe(0);
+        expect(quota.reserve('gpt-image-2.5-flare', 1, 15_000)).toBe(45);
+        expect(quota.reserve('gpt-image-2.5-sunburst', 2, 15_000)).toBe(0);
+        expect(quota.reserve('gpt-image-2.5-flare', 2, 60_000)).toBe(0);
     });
 
     test('waits for enough slots for the entire requested batch', () => {
         const quota = createImageQuota();
-        quota.reserve('gpt-image-2.6-flare', 1, 0);
-        quota.reserve('gpt-image-2.6-flare', 1, 20_000);
-        expect(quota.reserve('gpt-image-2.6-flare', 2, 30_000)).toBe(50);
-        expect(quota.reserve('gpt-image-2.6-flare', 1, 60_000)).toBe(0);
+        quota.reserve('gpt-image-2.5-flare', 1, 0);
+        quota.reserve('gpt-image-2.5-flare', 1, 20_000);
+        expect(quota.reserve('gpt-image-2.5-flare', 2, 30_000)).toBe(50);
+        expect(quota.reserve('gpt-image-2.5-flare', 1, 60_000)).toBe(0);
     });
 });
