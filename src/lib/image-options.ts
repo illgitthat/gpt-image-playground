@@ -41,7 +41,7 @@ export function parseImageOptions(form: FormData) {
     const prompt = form.get('prompt');
     if (typeof prompt !== 'string' || !prompt.trim()) throw new ImageInputError('Enter an image prompt.');
     const requested = form.get('model') ?? DEFAULT_IMAGE_MODEL;
-    if (!isImageModel(requested)) throw new ImageInputError('Choose MAI Image 2.7 or GPT Image 2.5 Flare or Sunburst.');
+    if (!isImageModel(requested)) throw new ImageInputError('Choose MAI Image 2.7 or GPT Image 2.6 Flare or Sunburst.');
     const enabled = enabledImageModels();
     const model = enabled.includes(requested) ? requested : enabled[0];
     const output_format = choice(form, 'output_format', IMAGE_FORMATS, 'webp');

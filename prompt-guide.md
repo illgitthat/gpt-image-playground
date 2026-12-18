@@ -1,14 +1,14 @@
-# GPT Image 2.5 prompting notes
+# GPT Image 2.6 prompting notes
 
 An original, condensed summary of [OpenAI's image prompting guide](https://developers.openai.com/api/docs/guides/image-prompting), reviewed September 11, 2026.
 
 ## Model and settings
 
-The playground defaults to `gpt-image-2.5-flare`, the smaller, speed-oriented model. Choose `gpt-image-2.5-sunburst` for demanding quality requirements. Both support generation, editing, and transparent backgrounds. Compare representative outputs before assuming either a latency gain or better value.
+The playground defaults to `gpt-image-2.6-flare`, the smaller, speed-oriented model. Choose `gpt-image-2.6-sunburst` for demanding quality requirements. Both support generation, editing, and transparent backgrounds. Compare representative outputs before assuming either a latency gain or better value.
 
 Set technical parameters through API controls, not prompt prose. The guide documents:
 
-| Setting | GPT Image 2.5 |
+| Setting | GPT Image 2.6 |
 | --- | --- |
 | Quality | `auto` (API default), `low`, `medium`, `high`, `xhigh`, `max` |
 | Size | `auto` or `WIDTHxHEIGHT`; each edge at most 3,840 and divisible by 16, aspect ratio at most 3:1, total pixels 655,360 through 8,294,400 |
